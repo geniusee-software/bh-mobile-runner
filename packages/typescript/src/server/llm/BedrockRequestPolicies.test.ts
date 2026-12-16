@@ -1,8 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Env } from "../../Env.ts";
 import { Model } from "../../Model.ts";
 import { BedrockRequestPolicies } from "./BedrockRequestPolicies.ts";
 
 const policies = BedrockRequestPolicies.default;
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  Env.reset();
+});
 
 describe("BedrockRequestPolicies", () => {
   describe("anthropic", () => {
@@ -15,6 +21,22 @@ describe("BedrockRequestPolicies", () => {
 
       expect(policies.policyFor(model).name).toBe("anthropic");
       expect(policies.additionalRequestFields(model)).toEqual({});
+    });
+
+    it("sends the effort it is given", () => {
+      vi.stubEnv("ALUMNIUM_AWS_ANTHROPIC_EFFORT", "high");
+      const model = Model.parse("aws_anthropic/eu.anthropic.claude-haiku-5-5");
+
+      expect(policies.additionalRequestFields(model)).toEqual({
+        output_config: { effort: "high" },
+      });
+    });
+
+    it("refuses an effort Claude does not have", () => {
+      vi.stubEnv("ALUMNIUM_AWS_ANTHROPIC_EFFORT", "adaptive");
+      const model = Model.parse("aws_anthropic/eu.anthropic.claude-haiku-5-5");
+
+      expect(() => policies.additionalRequestFields(model)).toThrow();
     });
 
     it.each([

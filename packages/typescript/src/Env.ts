@@ -193,6 +193,18 @@ export const Env = {
     );
   },
 
+  /**
+   * Effort for Claude models on Bedrock (`output_config.effort`). Unset sends
+   * none, so the model's own default applies; a Claude without effort (Haiku
+   * 4.5, Sonnet 4.5 and older) answers any value with a 400.
+   */
+  get ALUMNIUM_AWS_ANTHROPIC_EFFORT() {
+    return envVar(
+      "ALUMNIUM_AWS_ANTHROPIC_EFFORT",
+      z.enum(["low", "medium", "high", "xhigh", "max"]).optional(),
+    );
+  },
+
   get ALUMNIUM_OLLAMA_URL() {
     return envVar("ALUMNIUM_OLLAMA_URL", z.httpUrl().optional());
   },

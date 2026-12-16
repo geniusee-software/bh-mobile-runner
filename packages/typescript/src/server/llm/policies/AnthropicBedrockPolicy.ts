@@ -1,4 +1,5 @@
 import type { DocumentType } from "@smithy/types";
+import { Env } from "../../../Env.ts";
 import type { Model } from "../../../Model.ts";
 import type {
   BedrockRequestPolicy,
@@ -15,6 +16,11 @@ import type {
  * Since one chat model instance is shared by every agent in a session, the
  * setting has to satisfy the strictest caller, so thinking stays disabled.
  *
+ * Effort is sent when `ALUMNIUM_AWS_ANTHROPIC_EFFORT` is set. It shapes every
+ * answer, tool calls included, but only the actor (tools bound, not forced) can
+ * think more for it: a Claude that thinks by default (Haiku 5.5) skips thinking
+ * on a forced tool call.
+ *
  * Tool choice is stated, not guessed: `@langchain/aws` forces the structured
  * output tool only for ids it knows (`claude-3`, `claude-4`, `claude-*-4`), so a
  * Claude 5 model ran without `tool_choice`, sometimes answered in prose, and the
@@ -29,7 +35,8 @@ export class AnthropicBedrockPolicy implements BedrockRequestPolicy {
   }
 
   additionalRequestFields(_model: Model): DocumentType {
-    return {};
+    const effort = Env.ALUMNIUM_AWS_ANTHROPIC_EFFORT;
+    return effort ? { output_config: { effort } } : {};
   }
 
   toolChoiceValues(_model: Model): ToolChoiceValue[] {
